@@ -175,6 +175,57 @@ function showWidgets() {
   setTimeout(applyDisplay, 1200);
 }
 
+// 바탕화면 고정: 바탕화면이 앞에 나오는 순간(다른 창을 내리거나 «바탕화면 보기», 바탕화면 클릭) 위젯 창을 그 위로 올린다.
+// 다른 앱을 쓰는 동안에는 그 앱 뒤에 있다가, 바탕화면으로 돌아오면 늘 보인다.
+let fgClass = null;
+function foregroundClass() {
+  if (process.platform !== 'win32') return null;
+  if (fgClass === null) {
+    try {
+      const koffi = require('koffi');
+      const u = koffi.load('user32.dll');
+      const getFg = u.func('void* __stdcall GetForegroundWindow()');
+      const getCls = u.func('int __stdcall GetClassNameW(void* h, _Out_ uint16_t* buf, int n)');
+      const buf = new Uint16Array(128);
+      fgClass = () => {
+        const h = getFg();
+        if (!h) return '';
+        const n = getCls(h, buf, 128);
+        return String.fromCharCode(...buf.subarray(0, n));
+      };
+    } catch (e) {
+      console.error('koffi unavailable', e.message);
+      fgClass = false;
+    }
+  }
+  return fgClass ? fgClass() : null;
+}
+const DESKTOP_CLASSES = new Set(['Progman', 'WorkerW']);
+function raiseAboveDesktop() {
+  if (!win || quitting) return;
+  if (win.isMinimized()) win.restore();
+  if (!win.isVisible()) win.showInactive();
+  // 잠깐 맨 위 층에 올렸다 내리면 일반 창들 가운데 맨 위에 남는다
+  win.setAlwaysOnTop(true, 'floating');
+  win.moveTop();
+  setTimeout(() => { if (win && state.display !== 'top') win.setAlwaysOnTop(false); }, 60);
+  win.webContents.invalidate();
+}
+function watchDesktop() {
+  let wasDesktop = false, ticks = 0;
+  setInterval(() => {
+    if (!win || quitting || state.display === 'top') return;
+    const cls = foregroundClass();
+    if (cls == null) return;
+    const isDesktop = DESKTOP_CLASSES.has(cls);
+    if (LOG && isDesktop !== wasDesktop) console.log('[desktop]', isDesktop, cls);
+    ticks++;
+    // 바탕화면으로 넘어온 순간, 그리고 바탕화면에 머무는 동안 2초마다 한 번
+    if (isDesktop && (!wasDesktop || ticks % 8 === 0)) raiseAboveDesktop();
+    wasDesktop = isDesktop;
+  }, 250);
+}
+
 function send(cmd) {
   if (!win) return;
   showWidgets();
@@ -204,6 +255,7 @@ function start() {
   createWindow();
   buildTray();
 
+  watchDesktop();
   ipcMain.handle('mb:get-wallpaper', () => wallpaper());
   watchWallpaper();
 

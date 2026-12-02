@@ -93,7 +93,7 @@ minibit is meant to compete on feel, not on feature count. The look follows Appl
 
 ## Install (Windows)
 
-1. Download `minibit-1.0.1-win-x64.zip` from [Releases](https://github.com/elliott-json-park/minibit/releases).
+1. Download `minibit-1.0.2-win-x64.zip` from [Releases](https://github.com/elliott-json-park/minibit/releases).
 2. Unzip it anywhere, for example `%LOCALAPPDATA%\Programs\minibit`.
 3. Run `minibit.exe`. A tray icon appears. Right click it for *New habit widget*, *App settings* and *Quit*.
 

@@ -26,6 +26,7 @@
     st.widgets.forEach(d => {
       d.panel = d.panel || {};
       PANEL_KEYS.forEach(k => { if (!(k in d.panel)) d.panel[k] = true; });
+      if (d.scope !== 'month') d.scope = 'all';
     });
     return st;
   }
@@ -238,19 +239,25 @@
   }
 
   /* ---------- 통계 계산 ---------- */
-  function compute(w) {
+  // scope 'all': 기록 시작일부터 오늘까지, 'month': 이번 달 1일(또는 시작일)부터 오늘까지
+  function compute(w, scope = w.d.scope) {
     const d = w.d, build = d.mode === 'build';
     const start = parse(d.start);
-    const N = start > T ? 0 : diffDays(start, T) + 1;
-    const s = [];
-    for (let i = 0; i < N; i++) { const dt = addDays(start, i); s.push({ dt, c: cnt(w, ymd(dt)) }); }
+    const NA = start > T ? 0 : diffDays(start, T) + 1;
+    const all = [];
+    for (let i = 0; i < NA; i++) { const dt = addDays(start, i); all.push({ dt, c: cnt(w, ymd(dt)) }); }
+    const monthStart = new Date(T.getFullYear(), T.getMonth(), 1);
+    const from = scope === 'month' && monthStart > start ? monthStart : start;
+    const s = all.filter(x => x.dt >= from);
+    const N = s.length;
     const good = metOf(d);
     let total = 0, best = 0, run = 0;
     for (const x of s) { if (good(x.c)) { total++; run++; if (run > best) best = run; } else run = 0; }
-    let cur = 0, i = N - 1;
+    // 지금 이어지는 연속은 범위와 상관없이 끊긴 날까지 거슬러 센다
+    let cur = 0, i = NA - 1;
     // 만들기는 오늘을 아직 못 채웠으면 오늘을 빼고 어제까지의 연속을 보여 준다
-    if (build && N && !good(s[i].c)) i--;
-    while (i >= 0 && good(s[i].c)) { cur++; i--; }
+    if (build && NA && !good(all[i].c)) i--;
+    while (i >= 0 && good(all[i].c)) { cur++; i--; }
     const rate = d.goal == null || !N ? null :
       Math.round(s.filter(x => build ? x.c >= d.goal : x.c <= d.goal).length / N * 100);
     // 평균은 끝난 날로만 낸다. 오늘은 아직 진행 중이라 평균을 끌어내린다.
@@ -259,7 +266,7 @@
     const hit = good;
     const wd = Array.from({ length: 7 }, () => ({ sum: 0, n: 0, hit: 0 }));
     for (const x of done) { const o = wd[x.dt.getDay()]; o.n++; o.sum += x.c; if (hit(x.c)) o.hit++; }
-    return { s, done, N, total, best, cur, rate, wd, build };
+    return { s, done, N, total, best, cur, rate, wd, build, from, scope: scope === 'month' ? 'month' : 'all' };
   }
 
   function summary(w, st) {
@@ -299,7 +306,8 @@
     const sc = w.el.querySelector('.f-insight .scroll');
     if (!st.N) { sc.innerHTML = `<p class="i-summary">${t.notStarted}</p>`; return; }
     let h = '';
-    if (P.summary) h += `<p class="i-summary">${summary(w, st)}</p>`;
+    // 한 줄 요약은 처음과 최근을 비교하므로 늘 전체 기간으로 낸다
+    if (P.summary) h += `<p class="i-summary">${summary(w, st.scope === 'all' ? st : compute(w, 'all'))}</p>`;
     if (P.heatmap) h += heatHTML(w, st);
     const tiles = [];
     if (P.total) tiles.push([LB.total, st.total, t.unitDay]);
@@ -319,7 +327,7 @@
   }
 
   function heatHTML(w, st) {
-    const d = w.d, t = L(), start = parse(d.start), first = weekStartOf(start);
+    const d = w.d, t = L(), start = st.from, first = weekStartOf(start);
     const W = diffDays(first, weekStartOf(T)) / 7 + 1;
     const ref = st.build ? Math.max(1, d.goal || maxCount(w)) : maxCount(w);
     let cells = '', months = '', lastM = -1;
@@ -334,7 +342,7 @@
       const cls = [out ? 'out' : lv ? 'l' + lv : '', +dt === +T ? 'today' : ''].join(' ').trim();
       cells += `<i class="${cls}" style="--d:${Math.min(col * 14, 700)}" title="${t.md(dt.getMonth(), dt.getDate())} ${out ? '' : c}"></i>`;
     }
-    return `<section><div class="i-h">${t.heatHead(st.N)}<span>${t.heatFrom(dot(start))}</span></div>
+    return `<section><div class="i-h">${st.scope === 'month' ? t.heatMonth(st.N) : t.heatHead(st.N)}<span>${t.heatFrom(dot(start))}</span></div>
       <div class="hm-scroll" data-w="${W}"><div class="hm-months">${months}</div><div class="hm-grid">${cells}</div></div>
       <div class="hm-legend"><span>${t.less}</span><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>${t.more}</span></div></section>`;
   }
@@ -509,6 +517,8 @@
       <div class="fr"><span>${build ? t.goalBuild : t.goalQuit}</span>
         <div class="stepper"><button data-d="-1" aria-label="${t.dec}">−</button><output class="${d.goal == null ? 'none' : ''}">${d.goal == null ? t.none : d.goal}</output><button data-d="1" aria-label="${t.inc}">+</button></div></div>
       <p class="help">${build ? t.goalHelpBuild : t.goalHelpQuit}${t.goalHelpNone}</p>
+      <div class="fr"><span>${t.scope}</span>${seg('scope', [['all', t.scopeAll], ['month', t.scopeMonth]], d.scope || 'all')}</div>
+      <p class="help">${t.scopeHelp}</p>
       <div class="fr"><span>${t.panelItems}</span><div class="tgl-list">${PANEL_KEYS.map(k => `<div class="tgl-row ${k === 'rate' && d.goal == null ? 'dim' : ''}"><span>${LB[k]}${k === 'rate' && d.goal == null ? t.needGoal : ''}</span>${toggle(k, d.panel[k])}</div>`).join('')}</div></div>
       <button class="danger">${t.del}</button>
       <button class="linkbtn open-app">${t.openApp}</button>`;
@@ -517,7 +527,8 @@
     title.addEventListener('input', () => { d.title = title.value.trim() || L().defaultTitle; applyLook(w); save(); });
     title.addEventListener('keydown', e => { if (e.key === 'Enter') title.blur(); });
 
-    bindSeg(sc, (_, v) => {
+    bindSeg(sc, (name, v) => {
+      if (name === 'scope') { d.scope = v; save(); return; }
       d.mode = v;
       if (v === 'build' && d.goal === 0) d.goal = null;
       applyLook(w); save();
