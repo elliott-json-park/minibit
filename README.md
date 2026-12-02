@@ -57,6 +57,8 @@ Flip a widget to see what your clicks add up to. Every item can be turned on or 
 
 Averages only use finished days, so a day that has just started does not drag your numbers down.
 
+Each widget can count its insights over **all time** or **this month only**. The summary and the current streak always look at all time.
+
 ## Settings
 
 <p align="center">
@@ -64,14 +66,14 @@ Averages only use finished days, so a day that has just started does not drag yo
   <img src="docs/screenshots/app-settings-en.png" alt="App settings" width="49%">
 </p>
 
-**Per widget**: name, mode (build or break), color, start date, daily goal or daily limit, and which insights to show.
+**Per widget**: name, mode (build or break), color, start date, daily goal or daily limit, insight range (all time or this month), and which insights to show.
 
 **App wide**:
 
 - **Language**: Korean, English or Chinese (Simplified)
 - **New day starts at**: midnight up to 6 AM, so a 1 AM snack still counts toward that night
 - **Week starts on** Monday or Sunday
-- **Widgets** sit on the desktop or stay always on top
+- **Widgets** sit on the desktop or stay always on top. On the desktop they come back to the front whenever you return to the desktop, including after *Show desktop*.
 - **Launch at startup** and **daily backup** (the last 30 days are kept)
 - **Export and import** all records as a JSON file
 
