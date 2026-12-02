@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' data:; img-src 'self' data: blob:">
+<title>minibit</title>
+<style>
+/*__FONT__*/
+/*__STYLE__*/
+/* 데스크톱 앱: 창은 투명하고, 바탕화면이 무엇이든 유리 느낌이 나도록 위젯이 색을 품는다 */
+html[lang=en] .tv{gap:4px}
+html[lang^=zh] body,html[lang^=zh] .i-summary{word-break:normal}
+.sheet .help{margin-top:-6px}
+/* 유리층: 브라우저에서는 backdrop-filter 가 진짜 뒤를 흐리고, 앱에서는 흐린 바탕화면 조각이 그 역할을 한다 */
+.w-glass{display:none}
+body.app{background:transparent}
+body.app .widget{text-shadow:0 1px 8px rgba(10,8,50,.18);
+  /* 바탕화면 그림이 없을 때: 뒤가 비치는 반투명 색유리 */
+  background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 50%,rgba(30,28,90,.30)),color-mix(in srgb,var(--accent) 28%,rgba(20,18,60,.42)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -12px 30px -18px rgba(255,255,255,.35),0 18px 44px -16px rgba(5,4,40,.5)}
+body.app .widget.match{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1.5px rgba(255,255,255,.95),0 0 0 3px rgba(255,255,255,.25),0 18px 44px -16px rgba(5,4,40,.5)}
+body.app.has-wall .widget{background:transparent}
+body.app.has-wall .w-glass{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;transform:translateZ(0)}
+.w-glass i{position:absolute;left:calc(var(--ox,0px) - var(--wx,0px));top:calc(var(--oy,0px) - var(--wy,0px));width:var(--sw,100vw);height:var(--sh,100vh);
+  background:var(--wall) var(--wall-pos,center)/var(--wall-size,cover) var(--wall-repeat,no-repeat),var(--wall-bg,#000);filter:blur(30px) saturate(180%)}
+/* 흐린 바탕 위에 얹는 유리 광택과 아주 옅은 색. 바탕이 밝아도 흰 글씨가 읽히게 살짝 눌러 준다 */
+.w-glass::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(155deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 60%,rgba(255,255,255,.12)),
+  linear-gradient(155deg,color-mix(in srgb,var(--accent) 34%,rgba(16,14,50,.08)),color-mix(in srgb,var(--accent) 20%,rgba(16,14,50,.20)))}
+body.app .sheet-bg{background:rgba(8,8,30,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.app .sheet{background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.02)),linear-gradient(155deg,#3a46c8,#22206a)}
+</style>
+</head>
+<body>
+<script>
+//__I18N__
+</script>
+<script>
+//__APP__
+</script>
+</body>
+</html>

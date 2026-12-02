@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF6A98"/>
+      <stop offset=".52" stop-color="#8A4BFF"/>
+      <stop offset="1" stop-color="#3478FF"/>
+    </linearGradient>
+    <radialGradient id="warm" cx=".12" cy=".95" r=".6">
+      <stop offset="0" stop-color="#FFB15C" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#FFB15C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2=".5" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".75"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C45CE0"/><stop offset=".5" stop-color="#E9B8FF"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#2a0f6e" flood-opacity=".35"/>
+    </filter>
+    <clipPath id="card"><rect x="104" y="196" width="816" height="728" rx="176"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect x="104" y="196" width="816" height="728" fill="url(#tint)"/>
+    <rect x="104" y="196" width="816" height="728" fill="url(#warm)"/>
+    <rect x="104" y="196" width="816" height="728" fill="url(#sheen)"/>
+    <rect x="104" y="196" width="816" height="190" fill="#fff" opacity=".22"/>
+  </g>
+  <rect x="108" y="200" width="808" height="720" rx="172" fill="none" stroke="url(#edge)" stroke-width="8"/>
+
+  <rect x="302" y="100" width="68" height="190" rx="34" fill="url(#ring)"/>
+  <rect x="654" y="100" width="68" height="190" rx="34" fill="url(#ring)"/>
+
+  <path d="M330 640 L462 768 L708 512" fill="none" stroke="#fff" stroke-width="104" stroke-linecap="round" stroke-linejoin="round" filter="url(#lift)"/>
+</svg>
