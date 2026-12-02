@@ -55,7 +55,7 @@ Flip a widget to see what your clicks add up to. Every item can be turned on or 
 - **Daily average trend**: a rolling 7 day average. Hover to see the date, weekday and count of any day.
 - **Goal rate by weekday** and **average by weekday**, to find the day that always trips you up.
 
-Averages only use finished days, so a day that has just started does not drag your numbers down.
+Averages and the trend only use finished days, so a day that has just started does not drag your numbers down. The weekday charts include today, so a click shows up right away.
 
 Each widget can count its insights over **all time** or **this month only**. The summary and the current streak always look at all time.
 
@@ -95,7 +95,7 @@ minibit is meant to compete on feel, not on feature count. The look follows Appl
 
 ## Install (Windows)
 
-1. Download `minibit-1.0.2-win-x64.zip` from [Releases](https://github.com/elliott-json-park/minibit/releases).
+1. Download `minibit-1.0.3-win-x64.zip` from [Releases](https://github.com/elliott-json-park/minibit/releases).
 2. Unzip it anywhere, for example `%LOCALAPPDATA%\Programs\minibit`.
 3. Run `minibit.exe`. A tray icon appears. Right click it for *New habit widget*, *App settings* and *Quit*.
 

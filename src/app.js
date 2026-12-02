@@ -262,10 +262,11 @@
       Math.round(s.filter(x => build ? x.c >= d.goal : x.c <= d.goal).length / N * 100);
     // 평균은 끝난 날로만 낸다. 오늘은 아직 진행 중이라 평균을 끌어내린다.
     const done = s.filter(x => +x.dt !== +T);
-    // 요일별: 목표가 있으면 목표 기준, 없으면 만들기는 1회 이상, 끊기는 0회를 달성으로 본다
+    // 요일별: 목표가 있으면 목표 기준, 없으면 만들기는 1회 이상, 끊기는 0회를 달성으로 본다.
+    // 누른 기록이 바로 보이도록 오늘도 넣는다(Elliott 결정 12-02).
     const hit = good;
     const wd = Array.from({ length: 7 }, () => ({ sum: 0, n: 0, hit: 0 }));
-    for (const x of done) { const o = wd[x.dt.getDay()]; o.n++; o.sum += x.c; if (hit(x.c)) o.hit++; }
+    for (const x of s) { const o = wd[x.dt.getDay()]; o.n++; o.sum += x.c; if (hit(x.c)) o.hit++; }
     return { s, done, N, total, best, cur, rate, wd, build, from, scope: scope === 'month' ? 'month' : 'all' };
   }
 

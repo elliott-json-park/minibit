@@ -1,7 +1,7 @@
 {
     "name": "minibit",
     "productName": "minibit",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "A minimal desktop calendar widget for building habits and breaking them.",
     "main": "main.js",
     "private": true,
