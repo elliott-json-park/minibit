@@ -175,6 +175,10 @@
   }
 
   const cnt = (w, k) => w.d.counts[k] || 0;
+  // 그날을 해낸 날(만들기) 또는 지킨 날(끊기)로 셀지: 목표나 한도가 있으면 그 기준, 없으면 1회 이상 / 0회
+  const metOf = d => d.mode === 'build'
+    ? c => c >= (d.goal || 1)
+    : c => c <= (d.goal == null ? 0 : d.goal);
   const weekOrder = () => Array.from({ length: 7 }, (_, i) => (i + S.app.weekStart) % 7);
   const weekStartOf = dt => addDays(dt, -((dt.getDay() - S.app.weekStart + 7) % 7));
   function maxCount(w) {
@@ -191,7 +195,7 @@
     const off = (first.getDay() - S.app.weekStart + 7) % 7;
     const n = new Date(y, m + 1, 0).getDate();
     const start = parse(d.start);
-    const build = d.mode === 'build';
+    const build = d.mode === 'build', met = metOf(d);
     let h = '', elapsed = 0, good = 0;
     for (let i = 0; i < off; i++) h += '<span class="cell pad"></span>';
     for (let day = 1; day <= n; day++) {
@@ -203,13 +207,10 @@
       if (isToday) cls.push('today');
       if (!pre && !fut) {
         elapsed++;
+        if (met(c)) good++;
         if (build) {
-          if (c >= 1) good++;
           if (c >= (d.goal || 1)) cls.push('full'); else if (c > 0) cls.push('partial');
-        } else {
-          if (c === 0) good++;
-          if (c > 0) cls.push('full');
-        }
+        } else if (c > 0) cls.push('full');
       }
       if (k === popKey) cls.push(popType);
       h += `<button class="${cls.join(' ')}" data-k="${k}" ${pre || fut ? 'disabled' : ''} aria-label="${t.md(m, day)}, ${c}"><span class="n">${day}${c >= 2 && !pre && !fut ? `<em>${c}</em>` : ''}</span></button>`;
@@ -243,18 +244,19 @@
     const N = start > T ? 0 : diffDays(start, T) + 1;
     const s = [];
     for (let i = 0; i < N; i++) { const dt = addDays(start, i); s.push({ dt, c: cnt(w, ymd(dt)) }); }
-    const good = c => build ? c >= 1 : c === 0;
+    const good = metOf(d);
     let total = 0, best = 0, run = 0;
     for (const x of s) { if (good(x.c)) { total++; run++; if (run > best) best = run; } else run = 0; }
     let cur = 0, i = N - 1;
-    if (build && N && s[i].c === 0) i--;
+    // 만들기는 오늘을 아직 못 채웠으면 오늘을 빼고 어제까지의 연속을 보여 준다
+    if (build && N && !good(s[i].c)) i--;
     while (i >= 0 && good(s[i].c)) { cur++; i--; }
     const rate = d.goal == null || !N ? null :
       Math.round(s.filter(x => build ? x.c >= d.goal : x.c <= d.goal).length / N * 100);
     // 평균은 끝난 날로만 낸다. 오늘은 아직 진행 중이라 평균을 끌어내린다.
     const done = s.filter(x => +x.dt !== +T);
     // 요일별: 목표가 있으면 목표 기준, 없으면 만들기는 1회 이상, 끊기는 0회를 달성으로 본다
-    const hit = c => build ? c >= (d.goal || 1) : c <= (d.goal == null ? 0 : d.goal);
+    const hit = good;
     const wd = Array.from({ length: 7 }, () => ({ sum: 0, n: 0, hit: 0 }));
     for (const x of done) { const o = wd[x.dt.getDay()]; o.n++; o.sum += x.c; if (hit(x.c)) o.hit++; }
     return { s, done, N, total, best, cur, rate, wd, build };
@@ -270,11 +272,12 @@
     const P = N >= 60 ? 30 : 14;
     const slice = (from, to) => s.slice(Math.max(0, from), to);
     const recent = slice(N - P, N);
+    const met = metOf(w.d);
     if (build) {
-      const a = recent.filter(x => x.c >= 1).length;
+      const a = recent.filter(x => met(x.c)).length;
       let out = t.buildRecent(P, a);
       if (N >= 2 * P) {
-        const diff = a - slice(N - 2 * P, N - P).filter(x => x.c >= 1).length;
+        const diff = a - slice(N - 2 * P, N - P).filter(x => met(x.c)).length;
         out += diff > 0 ? t.buildMore(P, diff) : diff < 0 ? t.buildLess(P, -diff) : t.buildSame(P);
       }
       return out;
@@ -287,7 +290,7 @@
       if (Math.abs(f - r) < 0.1) return t.quitSame(P, fmt1(r));
       return t.quitMove(P, fmt1(f), fmt1(r), r < f);
     }
-    return t.quitRecent(P, fmt1(r), recent.filter(x => x.c === 0).length);
+    return t.quitRecent(P, fmt1(r), recent.filter(x => met(x.c)).length);
   }
 
   /* ---------- 인사이트 ---------- */
@@ -346,10 +349,12 @@
     box.scrollLeft = box.scrollWidth;
     box.classList.toggle('ovf', box.scrollWidth > box.clientWidth + 1);
     // 범례와 날짜를 격자 오른쪽 끝에 맞춘다
+    // 격자가 좁으면(기록 초반) 폭을 맞추지 않는다. 맞추면 제목과 범례가 한 글자씩 접힌다.
     const gw = Math.min(box.clientWidth, box.querySelector('.hm-grid').offsetWidth + 4);
     const sec = box.closest('section');
-    sec.querySelector('.hm-legend').style.width = gw + 'px';
-    sec.querySelector('.i-h').style.width = gw + 'px';
+    const wide = gw >= Math.min(220, box.clientWidth * 0.7);
+    sec.querySelector('.hm-legend').style.width = wide ? gw + 'px' : '';
+    sec.querySelector('.i-h').style.width = wide ? gw + 'px' : '';
   }
 
   function smooth(p) {
@@ -539,6 +544,7 @@
       else nv = g == null ? null : g - 1 < min ? null : g - 1;
       if (nv === g) return;
       d.goal = nv; save();
+      renderCal(w);
       out.textContent = nv == null ? t.none : nv;
       out.classList.toggle('none', nv == null);
       out.classList.remove('tick'); void out.offsetWidth; out.classList.add('tick');

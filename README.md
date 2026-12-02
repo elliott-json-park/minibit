@@ -31,7 +31,7 @@ Because it counts *how many times*, not just *whether*, minibit also works for h
 | Action | What it does |
 |---|---|
 | Click a day | +1 |
-| Right click a day | −1 |
+| Right click a day | ?? |
 | Arrows next to the month, or scroll | Change month |
 | Drag anywhere on the top of a widget | Move it |
 | Drag the bottom right corner | Resize it, it snaps to the size of nearby widgets |
@@ -93,7 +93,7 @@ minibit is meant to compete on feel, not on feature count. The look follows Appl
 
 ## Install (Windows)
 
-1. Download `minibit-1.0.0-win-x64.zip` from [Releases](https://github.com/elliott-json-park/minibit/releases).
+1. Download `minibit-1.0.1-win-x64.zip` from [Releases](https://github.com/elliott-json-park/minibit/releases).
 2. Unzip it anywhere, for example `%LOCALAPPDATA%\Programs\minibit`.
 3. Run `minibit.exe`. A tray icon appears. Right click it for *New habit widget*, *App settings* and *Quit*.
 

@@ -17,17 +17,19 @@ html[lang^=zh] body,html[lang^=zh] .i-summary{word-break:normal}
 body.app{background:transparent}
 body.app .widget{text-shadow:0 1px 8px rgba(10,8,50,.18);
   /* 바탕화면 그림이 없을 때: 뒤가 비치는 반투명 색유리 */
-  background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 50%,rgba(30,28,90,.30)),color-mix(in srgb,var(--accent) 28%,rgba(20,18,60,.42)));
+  background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 34%,rgba(255,255,255,.10)),color-mix(in srgb,var(--accent) 18%,rgba(20,18,60,.20)));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -12px 30px -18px rgba(255,255,255,.35),0 18px 44px -16px rgba(5,4,40,.5)}
 body.app .widget.match{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1.5px rgba(255,255,255,.95),0 0 0 3px rgba(255,255,255,.25),0 18px 44px -16px rgba(5,4,40,.5)}
 body.app.has-wall .widget{background:transparent}
 body.app.has-wall .w-glass{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;transform:translateZ(0)}
 .w-glass i{position:absolute;left:calc(var(--ox,0px) - var(--wx,0px));top:calc(var(--oy,0px) - var(--wy,0px));width:var(--sw,100vw);height:var(--sh,100vh);
-  background:var(--wall) var(--wall-pos,center)/var(--wall-size,cover) var(--wall-repeat,no-repeat),var(--wall-bg,#000);filter:blur(30px) saturate(180%)}
-/* 흐린 바탕 위에 얹는 유리 광택과 아주 옅은 색. 바탕이 밝아도 흰 글씨가 읽히게 살짝 눌러 준다 */
+  background:var(--wall) var(--wall-pos,center)/var(--wall-size,cover) var(--wall-repeat,no-repeat),var(--wall-bg,#000);filter:blur(22px) saturate(170%) brightness(1.08);
+  /* 흐린 바탕을 반만 깔아 실제 바탕화면과 아이콘이 은은하게 비치게 한다 */
+  opacity:.6}
+/* 유리 광택과 옅은 색. 진하게 덮지 않는다 */
 .w-glass::after{content:'';position:absolute;inset:0;
-  background:linear-gradient(155deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 60%,rgba(255,255,255,.12)),
-  linear-gradient(155deg,color-mix(in srgb,var(--accent) 34%,rgba(16,14,50,.08)),color-mix(in srgb,var(--accent) 20%,rgba(16,14,50,.20)))}
+  background:linear-gradient(155deg,rgba(255,255,255,.24),rgba(255,255,255,.03) 55%,rgba(255,255,255,.10)),
+  linear-gradient(155deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 10%,rgba(16,14,50,.10)))}
 body.app .sheet-bg{background:rgba(8,8,30,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
 body.app .sheet{background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.02)),linear-gradient(155deg,#3a46c8,#22206a)}
 </style>

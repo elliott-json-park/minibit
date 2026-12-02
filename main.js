@@ -6,6 +6,8 @@ const fs = require('fs');
 const DEV = process.argv.includes('--dev');
 const LOG = DEV || process.argv.includes('--log');
 let win = null;
+let quitting = false;
+app.on('before-quit', () => { quitting = true; });
 let tray = null;
 let state = {
   display: 'desktop',
@@ -21,6 +23,9 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 app.setAppUserModelId('com.elliott.minibit');
+// 다른 창에 가려졌다 돌아오면 투명 창이 다시 그려지지 않는 문제를 막는다
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 
 function backupDir() {
   return path.join(app.getPath('userData'), 'backups');
@@ -116,6 +121,7 @@ function createWindow() {
     win.webContents.on('console-message', e => console.log('[renderer]', e.level, e.message));
     win.webContents.on('did-finish-load', () => console.log('[main] loaded', JSON.stringify(win.getBounds()), win.isVisible()));
     if (process.env.MB_SHOT) {
+      if (process.env.MB_EVAL) setTimeout(() => win.webContents.executeJavaScript(process.env.MB_EVAL).catch(e => console.log('[eval]', e.message)), 3000);
       setTimeout(async () => {
         const img = await win.webContents.capturePage();
         fs.writeFileSync(process.env.MB_SHOT, img.toPNG());
@@ -130,6 +136,15 @@ function createWindow() {
     if (DEV) win.webContents.openDevTools({ mode: 'detach' });
   });
   win.on('closed', () => { win = null; });
+  // «바탕화면 보기»나 최소화로 창이 숨겨지면 바로 다시 보이게 한다
+  win.on('minimize', () => { if (win) { win.restore(); win.showInactive(); } });
+  win.on('hide', () => setTimeout(() => { if (win && !quitting) win.showInactive(); }, 300));
+  setInterval(() => {
+    if (!win || quitting) return;
+    if (win.isMinimized()) win.restore();
+    if (!win.isVisible()) win.showInactive();
+    win.webContents.invalidate();
+  }, 3000);
 
   const fit = () => {
     if (!win) return;
